@@ -1,3 +1,5 @@
+import type { Catalogs } from '../../analysis.mjs'
+import { catalogName, catalogSpecifier, overridePackageName, readCatalogs } from '../../analysis.mjs'
 import { createEslintRule } from '../utils/create'
 import { iterateDependencies } from '../utils/iterate'
 import { DEPS_FIELDS } from '../utils/rules'
@@ -17,12 +19,14 @@ export default createEslintRule<[], 'invalidCatalog'>({
   },
   defaultOptions: [],
   create(context) {
-    for (const { packageName, specifier, property } of iterateDependencies(context, [...DEPS_FIELDS])) {
-      if (!specifier.startsWith('catalog:'))
+    let catalogs: Catalogs | undefined
+    for (const { packageName: key, specifier, property, fieldName } of iterateDependencies(context, [...DEPS_FIELDS])) {
+      const catalog = catalogName(specifier)
+      if (!catalog)
         continue
-      const workspace = getPnpmWorkspace(context.filename)
-      const catalog = specifier.slice('catalog:'.length).trim() || 'default'
-      if (workspace && !workspace.getPackageCatalogs(packageName).includes(catalog)) {
+      catalogs ??= readCatalogs(getPnpmWorkspace(context.filename)?.toJSON())
+      const packageName = fieldName === 'pnpm.overrides' || fieldName === 'overrides' ? overridePackageName(key) : key
+      if (catalogSpecifier(catalogs, catalog, packageName) === undefined) {
         context.report({
           loc: property.value.loc,
           messageId: 'invalidCatalog',

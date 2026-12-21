@@ -86,3 +86,70 @@ export default configs.recommended`)
   assert.doesNotMatch(first.yaml, /^catalog:/m)
   assert.deepEqual(fix(), first)
 })
+
+test('the CLI checks override targets without editing either file', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const run = () => spawnSync(process.execPath, [cli], { cwd, encoding: 'utf8' })
+  const workspace = join(cwd, 'pnpm-workspace.yaml')
+  const root = join(cwd, 'package.json')
+  const yaml = `catalog: {a: ^1}
+catalogs: {tools: {"@org/cli": ^2}}
+overrides:
+  a: "catalog:"
+  "parent>@org/cli@>=2": catalog:tools
+  other: ^1
+`
+  const manifest = '{"pnpm":{"overrides":{"parent>@org/cli@^2":"catalog:tools"}}}'
+  writeFileSync(workspace, yaml)
+  writeFileSync(root, manifest)
+  const valid = run()
+  assert.equal(valid.status, 0, valid.stderr || valid.stdout)
+
+  const invalidYaml = `${yaml}  "parent>@org/missing@^2": catalog:tools\n`
+  const invalidManifest = manifest.replace('catalog:tools', 'catalog:missing')
+  writeFileSync(workspace, invalidYaml)
+  writeFileSync(root, invalidManifest)
+  const invalid = run()
+  assert.equal(invalid.status, 1, invalid.stderr)
+  assert.match(invalid.stdout, /7:29\s+error.*@org\/missing/)
+  assert.match(invalid.stdout, /catalog:missing.*@org\/cli/)
+  assert.match(invalid.stdout, /2 problems/)
+  assert.equal(readFileSync(workspace, 'utf8'), invalidYaml)
+  assert.equal(readFileSync(root, 'utf8'), invalidManifest)
+})
+
+test('recommended checks distinguish pnx scripts, overrides and unused catalog entries', async (t) => {
+  const { ESLint } = await import('eslint')
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  mkdirSync(join(cwd, 'packages/app'), { recursive: true })
+  writeFileSync(join(cwd, 'package.json'), JSON.stringify({
+    scripts: { clean: 'pnx shx@catalog: rm -rf dist', info: 'echo pnx stale@catalog:' },
+    pnpm: { overrides: { 'parent>b@^2': 'catalog:tools' } },
+  }))
+  writeFileSync(join(cwd, 'packages/app/package.json'), JSON.stringify({
+    scripts: { build: 'pnpm build:app && pnpm dlx "@org/cli@catalog:tools" build' },
+  }))
+  const yaml = `packages: ["packages/*"]
+catalog: {entries: {shx: ^0.4.0, stale: ^1}, unused: prune}
+catalogs:
+  tools: {"@org/cli": ^2, a: ^1, b: ^2}
+overrides:
+  "parent>a@>=1": catalog:tools
+  c: catalog:missing
+`
+  writeFileSync(join(cwd, 'pnpm-workspace.yaml'), yaml)
+  const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: configs.recommended })
+  const [result] = await eslint.lintFiles(['pnpm-workspace.yaml'])
+  assert.deepEqual(result.messages.map(({ messageId, line }) => [messageId, line]), [
+    ['unusedCatalogItem', 2],
+    ['invalidCatalog', 7],
+  ])
+  assert.match(result.messages[0].message, /stale/)
+  assert.equal(result.messages[0].ruleId, 'pnpm-catalog/yaml-no-unused-catalog-item')
+
+  writeFileSync(join(cwd, 'packages/app/package.json'), '{')
+  const [partial] = await eslint.lintFiles(['pnpm-workspace.yaml'])
+  assert.deepEqual(partial.messages.map(({ messageId }) => messageId), ['invalidCatalog'])
+})
