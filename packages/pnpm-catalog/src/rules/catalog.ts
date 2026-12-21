@@ -103,13 +103,14 @@ export function createCatalogRule(name: string): RuleModule<Options> {
         customRules = [],
       } = options || {}
 
+      let cachedWorkspace: ReturnType<typeof getPnpmWorkspace>
       for (const { packageName, specifier, property, fieldName } of iterateDependencies(context, fields)) {
         if (/^catalog:.+/.test(specifier))
           continue
         if (allowedProtocols?.some(p => specifier.startsWith(p)))
           continue
 
-        const workspace = getPnpmWorkspace(context.filename)
+        const workspace = (cachedWorkspace ??= getPnpmWorkspace(context.filename))
         if (!workspace)
           return {}
 
