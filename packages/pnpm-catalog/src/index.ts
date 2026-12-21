@@ -30,10 +30,9 @@ const jsonConfig: Linter.Config = {
     'pnpm-catalog': plugin,
   },
   rules: {
-    'pnpm-catalog/json-enforce-named-catalogs': 'warn',
-    'pnpm/json-enforce-catalog': 'error',
-    'pnpm/json-valid-catalog': 'error',
-    'pnpm/json-prefer-workspace-settings': 'error',
+    'pnpm-catalog/json-enforce-named-catalogs': 'error',
+    'pnpm-catalog/json-valid-catalog-reference': 'error',
+    'pnpm/json-prefer-workspace-settings': ['error', { autofix: false }],
   },
 }
 

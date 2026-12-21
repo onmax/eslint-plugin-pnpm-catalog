@@ -56,3 +56,33 @@ test('checks only workspace manifests and never applies fixes', (t) => {
   writeFileSync(workspace, 'packages: [')
   assert.equal(run().status, 2)
 })
+
+test('recommended fixes preserve versions in named catalogs on the first run', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const eslint = fileURLToPath(new URL('./bin/eslint.js', import.meta.resolve('eslint/package.json')))
+  const workspace = join(cwd, 'pnpm-workspace.yaml')
+  const app = join(cwd, 'apps/web/package.json')
+  mkdirSync(join(cwd, 'apps/web'), { recursive: true })
+  writeFileSync(workspace, 'packages:\n  - apps/*\n')
+  writeFileSync(app, '{"dependencies":{"vue":"^3.5.0"},"devDependencies":{"vitest":"^3.0.0"}}')
+  writeFileSync(join(cwd, 'eslint.config.mjs'), `import { configs } from '${import.meta.resolve('eslint-plugin-pnpm-catalog')}'
+export default configs.recommended`)
+
+  function fix() {
+    const result = spawnSync(process.execPath, [eslint, '--fix', 'apps/web/package.json'], { cwd, encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr + result.stdout)
+    assert.doesNotMatch(result.stderr, /ESLintCircularFixesWarning/)
+    return { manifest: readFileSync(app, 'utf8'), yaml: readFileSync(workspace, 'utf8') }
+  }
+
+  const first = fix()
+  assert.deepEqual(JSON.parse(first.manifest), {
+    dependencies: { vue: 'catalog:frontend' },
+    devDependencies: { vitest: 'catalog:test' },
+  })
+  assert.match(first.yaml, /frontend:\s+vue: \^3\.5\.0/)
+  assert.match(first.yaml, /test:\s+vitest: \^3\.0\.0/)
+  assert.doesNotMatch(first.yaml, /^catalog:/m)
+  assert.deepEqual(fix(), first)
+})

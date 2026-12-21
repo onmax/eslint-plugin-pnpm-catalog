@@ -8,7 +8,7 @@ export interface PnpmWorkspaceYamlExtended extends PnpmWorkspaceYaml {
   filepath: string
   lastRead: number
   hasQueue: () => boolean
-  queueChange: (fn: (doc: PnpmWorkspaceYaml) => void, order?: 'pre' | 'post') => void
+  queueWrite: () => void
 }
 
 export function findPnpmWorkspace(sourceFile: string): string | undefined {
@@ -24,28 +24,14 @@ export function readPnpmWorkspace(
   const workspace = parsePnpmWorkspaceYaml(content)
 
   let queueTimer: ReturnType<typeof setTimeout> | undefined
-  const queue: ((workspace: PnpmWorkspaceYaml) => void)[] = []
-
-  const write = (): void => {
-    fs.writeFileSync(filepath, workspace.toString())
-  }
   const hasQueue = (): boolean => queueTimer != null
-  const queueChange = (fn: (doc: PnpmWorkspaceYaml) => void, order?: 'pre' | 'post'): void => {
-    if (order === 'pre')
-      queue.unshift(fn)
-    else
-      queue.push(fn)
-
+  const queueWrite = (): void => {
     if (queueTimer != null)
       clearTimeout(queueTimer)
     queueTimer = setTimeout(() => {
       queueTimer = undefined
-      const clone = [...queue]
-      queue.length = 0
-      for (const fn of clone)
-        fn(workspace)
       if (workspace.hasChanged())
-        write()
+        fs.writeFileSync(filepath, workspace.toString())
     }, 1000)
   }
 
@@ -54,6 +40,6 @@ export function readPnpmWorkspace(
     lastRead: Date.now(),
     ...workspace,
     hasQueue,
-    queueChange,
+    queueWrite,
   }
 }
