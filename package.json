@@ -39,8 +39,7 @@
     "dev": "unbuild --stub",
     "lint": "eslint",
     "lint:fix": "eslint --fix .",
-    "prepublishOnly": "nr build",
-    "release": "bumpp && pnpm publish",
+    "prepack": "pnpm build",
     "start": "tsx src/index.ts",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
@@ -61,7 +60,6 @@
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@types/node": "catalog:types",
-    "bumpp": "catalog:cli",
     "eslint-plugin-format": "catalog:lint",
     "eslint-vitest-rule-tester": "catalog:test",
     "lint-staged": "catalog:lint",

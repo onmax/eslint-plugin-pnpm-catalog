@@ -3,8 +3,6 @@ packages:
 catalogs:
   build:
     unbuild: ^3.5.0
-  cli:
-    bumpp: ^10.1.1
   dev:
     typescript: ^5.8.3
   lint:
