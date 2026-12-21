@@ -6,14 +6,14 @@ import { workspaceManifests } from '../../bin/manifests.mjs'
 import { createEslintRule } from '../utils/create'
 import { mappingAt, workspaceMapping } from '../utils/yaml'
 
-interface Manifest {
-  pnpm?: { overrides?: unknown }
-  overrides?: unknown
-  resolutions?: unknown
+interface WorkspaceManifests {
+  manifests: unknown[]
+  overrides: unknown[]
 }
 
-function readManifests(cwd: string, patterns?: string[]): Manifest[] | undefined {
-  const manifests: Manifest[] = []
+function readManifests(cwd: string, patterns?: string[]): WorkspaceManifests | undefined {
+  const manifests: unknown[] = []
+  const overrides: unknown[] = []
   for (const file of workspaceManifests(cwd, patterns)) {
     const path = join(cwd, file)
     if (file === 'package.json' && !existsSync(path))
@@ -23,13 +23,16 @@ function readManifests(cwd: string, patterns?: string[]): Manifest[] | undefined
       if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest))
         return
       manifests.push(manifest)
+      overrides.push(manifest.overrides, manifest.resolutions)
+      if (file === 'package.json')
+        overrides.push(manifest.pnpm?.overrides)
     }
     catch {
       // An unreadable manifest could reference any entry.
       return
     }
   }
-  return manifests
+  return { manifests, overrides }
 }
 
 export default createEslintRule<[], 'unusedCatalogItem'>({
@@ -56,11 +59,10 @@ export default createEslintRule<[], 'unusedCatalogItem'>({
       return {}
 
     const patterns = Array.isArray(config.packages) ? config.packages.filter(pattern => typeof pattern === 'string') : undefined
-    const manifests = readManifests(dirname(context.filename), patterns)
-    if (!manifests)
+    const workspace = readManifests(dirname(context.filename), patterns)
+    if (!workspace)
       return {}
-    const overrides = manifests.flatMap(pkg => [pkg.pnpm?.overrides, pkg.overrides, pkg.resolutions])
-    const used = usedCatalogEntries(manifests, config.overrides, ...overrides)
+    const used = usedCatalogEntries(workspace.manifests, config.overrides, ...workspace.overrides)
     const named = mappingAt(root, 'catalogs')
     const flat = mappingAt(root, 'catalog')
     for (const [catalog, entries] of catalogs) {

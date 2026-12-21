@@ -153,3 +153,31 @@ overrides:
   const [partial] = await eslint.lintFiles(['pnpm-workspace.yaml'])
   assert.deepEqual(partial.messages.map(({ messageId }) => messageId), ['invalidCatalog'])
 })
+
+test('only the root manifest contributes pnpm.overrides', async (t) => {
+  const { ESLint } = await import('eslint')
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  mkdirSync(join(cwd, 'packages/app'), { recursive: true })
+  writeFileSync(join(cwd, 'package.json'), '{}')
+  writeFileSync(join(cwd, 'pnpm-workspace.yaml'), `packages: ["packages/*"]
+catalogs: {tools: {ignored: ^1, pinned: ^2, resolved: ^3}}
+`)
+  writeFileSync(join(cwd, 'packages/app/package.json'), JSON.stringify({
+    pnpm: { overrides: { ignored: 'catalog:tools', missing: 'catalog:unknown' } },
+    overrides: { pinned: 'catalog:tools' },
+    resolutions: { resolved: 'catalog:tools' },
+  }))
+
+  const eslint = new ESLint({ cwd, overrideConfigFile: true, overrideConfig: configs.recommended })
+  const [yaml] = await eslint.lintFiles(['pnpm-workspace.yaml'])
+  assert.deepEqual(yaml.messages.map(message => message.messageId), ['unusedCatalogItem'])
+  assert.match(yaml.messages[0].message, /ignored/)
+
+  const result = spawnSync(process.execPath, [cli], { cwd, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr || result.stdout)
+
+  rmSync(join(cwd, 'package.json'))
+  const [withoutRoot] = await eslint.lintFiles(['pnpm-workspace.yaml'])
+  assert.deepEqual(withoutRoot.messages, yaml.messages)
+})
