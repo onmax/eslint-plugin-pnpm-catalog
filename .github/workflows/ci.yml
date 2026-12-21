@@ -50,4 +50,5 @@ jobs:
       - run: pnpm i -g @antfu/ni
       - run: nci
       - run: nr build
+      - run: node --test test/check.mjs
       - run: nr test

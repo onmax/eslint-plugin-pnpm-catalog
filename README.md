@@ -1,4 +1,9 @@
-# eslint-plugin-pnpm-catalog
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.svg">
+    <img src="./.github/assets/banner-light.svg" alt="eslint-plugin-pnpm-catalog" width="100%">
+  </picture>
+</h1>
 
 [![npm version][npm-version-src]][npm-version-href]
 [![npm downloads][npm-downloads-src]][npm-downloads-href]
@@ -18,11 +23,30 @@ ESLint plugin that enforces the use of named catalogs in pnpm workspaces. Automa
 ## Installation
 
 ```bash
-pnpm add --save-dev eslint-plugin-pnpm-catalog
-
+pnpm add --save-dev -w eslint-plugin-pnpm-catalog
 ```
 
-## Usage
+## Vite+ and Oxlint
+
+`vp lint` uses Oxlint, which skips `package.json` and `pnpm-workspace.yaml`. Run the catalog check from the workspace root with no ESLint configuration.
+
+```sh
+vp exec pnpm-catalog-check
+```
+
+The command reads the package patterns in `pnpm-workspace.yaml` and checks the root and workspace manifests. It reports plain versions and unnamed catalogs in `dependencies` and `devDependencies`, and flags references to missing catalog entries. It leaves files unchanged. Use ESLint for automatic fixes.
+
+To run both checks with `vp run lint:all`, add this script to the root `package.json`.
+
+```json
+{
+  "scripts": {
+    "lint:all": "vp lint && pnpm-catalog-check"
+  }
+}
+```
+
+## ESLint
 
 Add the plugin to your ESLint config (Flat Config):
 
