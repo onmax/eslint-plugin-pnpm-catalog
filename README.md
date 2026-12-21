@@ -1,7 +1,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.svg">
-    <img src="./.github/assets/banner-light.svg" alt="eslint-plugin-pnpm-catalog" width="100%">
+    <img src="./.github/assets/banner-light.svg" alt="pnpm-catalog" width="100%">
   </picture>
 </h1>
 
@@ -10,20 +10,20 @@
 [![JSDocs][jsdocs-src]][jsdocs-href]
 [![License][license-src]][license-href]
 
-ESLint plugin that enforces the use of named catalogs in pnpm workspaces. Automatically migrates plain dependency specifiers to catalog references and organizes them into categorized catalogs.
-
-## Features
-
-- 🔧 **Automatic migration**: Converts plain version specifiers to catalog references
-- 📦 **Smart categorization**: Automatically categorizes dependencies into appropriate catalogs (e.g., `frontend`, `dev`, `testing`)
-- 🎯 **Custom rules**: Define your own categorization rules with regex patterns or exact matches
-- ⚡ **Conflict resolution**: Handles version conflicts with configurable strategies
-- 🛠️ **Auto-fix**: Automatically updates both `package.json` and `pnpm-workspace.yaml`
+Check that dependencies use named catalogs in a pnpm workspace. Run `pnpm-catalog-check` alongside Oxlint or use ESLint to move versions into `pnpm-workspace.yaml` and update your manifests.
 
 ## Installation
 
-```bash
-pnpm add --save-dev -w eslint-plugin-pnpm-catalog
+Install one package at the workspace root. Existing projects can keep the original package, imports and scripts.
+
+```sh
+pnpm add -Dw eslint-plugin-pnpm-catalog
+```
+
+For new projects, use the shorter name once [npm](https://www.npmjs.com/package/pnpm-catalog) shows a release above `0.0.0`. Version `0.0.0` only reserves the name.
+
+```sh
+pnpm add -Dw pnpm-catalog
 ```
 
 ## Vite+ and Oxlint
@@ -48,31 +48,29 @@ To run both checks with `vp run lint:all`, add this script to the root `package.
 
 ## ESLint
 
-Add the plugin to your ESLint config (Flat Config):
+The examples use the original package name. If you installed `pnpm-catalog`, import from `pnpm-catalog` instead. The recommended flat config checks package manifests and the workspace YAML.
 
 ```js
-import eslintCatalogPlugin from 'eslint-plugin-pnpm-catalog'
+import { configs } from 'eslint-plugin-pnpm-catalog'
+
+export default configs.recommended
+```
+
+To enable only the named catalog rule, install `jsonc-eslint-parser` as a dev dependency and configure it for package manifests.
+
+```js
+import plugin from 'eslint-plugin-pnpm-catalog'
+import * as parser from 'jsonc-eslint-parser'
 
 export default [
   {
-    files: ['package.json'],
-    plugins: {
-      'pnpm-catalog': eslintCatalogPlugin,
-    },
+    files: ['**/package.json'],
+    languageOptions: { parser },
+    plugins: { 'pnpm-catalog': plugin },
     rules: {
       'pnpm-catalog/json-enforce-named-catalogs': 'warn',
     },
   },
-]
-```
-
-Or use the recommended configuration:
-
-```js
-import eslintCatalogPlugin from 'eslint-plugin-pnpm-catalog'
-
-export default [
-  eslintCatalogPlugin.configs.recommended,
 ]
 ```
 
@@ -225,7 +223,7 @@ Also special thanks to [Anthony Fu](https://github.com/antfu) for:
 
 ## License
 
-[MIT](./LICENSE) License © [onmax](https://github.com/onmax)
+[MIT](./LICENSE.md) License © [onmax](https://github.com/onmax)
 
 <!-- Badges -->
 

@@ -2,12 +2,12 @@ import type { ESLint, Linter } from 'eslint'
 import pnpmPlugin from 'eslint-plugin-pnpm'
 import * as jsoncParser from 'jsonc-eslint-parser'
 import * as yamlParser from 'yaml-eslint-parser'
-import { name, version } from '../package.json'
+import { version } from '../package.json'
 import { rules } from './rules'
 
 export const plugin: ESLint.Plugin = {
   meta: {
-    name,
+    name: 'eslint-plugin-pnpm-catalog',
     version,
   },
   rules: {

@@ -1,73 +1,27 @@
 {
-  "name": "eslint-plugin-pnpm-catalog",
+  "name": "pnpm-catalog-workspace",
   "type": "module",
-  "version": "0.0.3",
+  "private": true,
   "packageManager": "pnpm@10.11.0",
-  "description": "eslint plugin to automatically reorganize pnpm catalogs",
-  "author": "onmax",
-  "license": "MIT",
-  "homepage": "https://github.com/onmax/eslint-plugin-pnpm-catalog#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/onmax/eslint-plugin-pnpm-catalog.git"
-  },
-  "bugs": "https://github.com/onmax/eslint-plugin-pnpm-catalog/issues",
-  "keywords": [
-    "eslint",
-    "eslintplugin",
-    "eslint-plugin",
-    "pnpm",
-    "pnpm-catalog"
-  ],
-  "sideEffects": false,
-  "exports": {
-    ".": "./dist/index.mjs",
-    "./package.json": "./package.json"
-  },
-  "main": "./dist/index.mjs",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
-  "bin": {
-    "pnpm-catalog-check": "./bin/check.mjs"
-  },
-  "files": [
-    "bin",
-    "dist"
-  ],
   "scripts": {
-    "build": "unbuild",
-    "dev": "unbuild --stub",
+    "build": "pnpm --filter pnpm-catalog build",
+    "dev": "pnpm --filter pnpm-catalog dev",
     "lint": "eslint",
     "lint:fix": "eslint --fix .",
-    "prepack": "pnpm build",
-    "start": "tsx src/index.ts",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
     "prepare": "simple-git-hooks"
   },
-  "peerDependencies": {
-    "eslint-plugin-pnpm": "catalog:lint"
-  },
-  "dependencies": {
-    "@typescript-eslint/utils": "catalog:types",
-    "eslint": "catalog:lint",
-    "find-up-simple": "catalog:node",
-    "jsonc-eslint-parser": "catalog:lint",
-    "pathe": "catalog:node",
-    "pnpm-workspace-yaml": "catalog:prod",
-    "tinyglobby": "catalog:node"
-  },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
     "@types/node": "catalog:types",
+    "eslint": "catalog:lint",
     "eslint-plugin-format": "catalog:lint",
     "eslint-vitest-rule-tester": "catalog:test",
     "lint-staged": "catalog:lint",
     "simple-git-hooks": "catalog:lint",
     "typescript": "catalog:dev",
-    "unbuild": "catalog:build",
-    "vitest": "catalog:test",
-    "yaml-eslint-parser": "catalog:lint"
+    "vitest": "catalog:test"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm i --frozen-lockfile --ignore-scripts --offline && npx lint-staged"

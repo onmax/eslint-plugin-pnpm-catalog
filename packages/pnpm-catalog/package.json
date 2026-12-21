@@ -1,0 +1,59 @@
+{
+  "name": "pnpm-catalog",
+  "type": "module",
+  "version": "0.0.3",
+  "description": "Check named pnpm catalogs from the command line and fix dependencies with ESLint",
+  "author": "onmax",
+  "license": "MIT",
+  "homepage": "https://github.com/onmax/eslint-plugin-pnpm-catalog#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onmax/eslint-plugin-pnpm-catalog.git",
+    "directory": "packages/pnpm-catalog"
+  },
+  "bugs": "https://github.com/onmax/eslint-plugin-pnpm-catalog/issues",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "pnpm",
+    "pnpm-catalog"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./check": "./bin/check.mjs",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "bin": {
+    "pnpm-catalog-check": "./bin/check.mjs"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "unbuild",
+    "dev": "unbuild --stub",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": {
+    "eslint-plugin-pnpm": "catalog:lint"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "catalog:types",
+    "eslint": "catalog:lint",
+    "find-up-simple": "catalog:node",
+    "jsonc-eslint-parser": "catalog:lint",
+    "pathe": "catalog:node",
+    "pnpm-workspace-yaml": "catalog:prod",
+    "tinyglobby": "catalog:node"
+  },
+  "devDependencies": {
+    "unbuild": "catalog:build",
+    "yaml-eslint-parser": "catalog:lint"
+  }
+}

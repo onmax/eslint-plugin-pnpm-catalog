@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import process from 'node:process'
 import { parseArgs } from 'node:util'
 import { ESLint } from 'eslint'
-import { configs } from 'eslint-plugin-pnpm-catalog'
+import { configs } from 'pnpm-catalog'
 import { parsePnpmWorkspaceYaml } from 'pnpm-workspace-yaml'
 import { glob } from 'tinyglobby'
 

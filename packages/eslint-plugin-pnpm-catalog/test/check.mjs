@@ -6,13 +6,24 @@ import { join } from 'node:path'
 import process from 'node:process'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import legacy, { configs, plugin } from 'eslint-plugin-pnpm-catalog'
+import catalog from 'pnpm-catalog'
 
-const cli = fileURLToPath(new URL('../bin/check.mjs', import.meta.url))
+test('both package names expose the same ESLint plugin', () => {
+  assert.equal(legacy, catalog)
+  assert.equal(plugin, catalog)
+  assert.equal(configs, catalog.configs)
+  assert.equal(plugin.meta.name, 'eslint-plugin-pnpm-catalog')
+  assert.equal(configs.recommended[0].plugins['pnpm-catalog'], plugin)
+})
+
+const cli = fileURLToPath(import.meta.resolve('pnpm-catalog/check'))
+const legacyCli = fileURLToPath(new URL('../check.mjs', import.meta.url))
 
 test('checks only workspace manifests and never applies fixes', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
-  const run = () => spawnSync(process.execPath, [cli], { cwd, encoding: 'utf8' })
+  const run = (bin = cli) => spawnSync(process.execPath, [bin], { cwd, encoding: 'utf8' })
   const workspace = join(cwd, 'pnpm-workspace.yaml')
   const root = join(cwd, 'package.json')
   const app = join(cwd, 'packages/app/package.json')
@@ -27,6 +38,9 @@ test('checks only workspace manifests and never applies fixes', (t) => {
 
   const invalid = run()
   assert.equal(invalid.status, 1, invalid.stderr)
+  const legacyResult = run(legacyCli)
+  assert.equal(legacyResult.status, 1, legacyResult.stderr)
+  assert.equal(legacyResult.stdout, invalid.stdout)
   assert.match(invalid.stdout, /vitest/)
   assert.match(invalid.stdout, /catalog:missing/)
   assert.doesNotMatch(invalid.stdout, /ignored/)

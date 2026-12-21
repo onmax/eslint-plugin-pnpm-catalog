@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t">
-<title id="t">eslint-plugin-pnpm-catalog</title>
+<title id="t">pnpm-catalog</title>
 <rect width="1280" height="400" rx="24" fill="#15141c"/>
 <g transform="translate(589 48) scale(3)">
 <g fill="#f3a817">
@@ -12,6 +12,6 @@
 </g>
 <g text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
   <text x="640" y="265" font-size="108" font-weight="bold" letter-spacing="-4" fill="#faf9ff">catalog<tspan fill="#ffbf47">:dev</tspan></text>
-  <text x="640" y="330" font-size="28" fill="#bbb9ca">eslint-plugin-pnpm-catalog</text>
+  <text x="640" y="330" font-size="28" fill="#bbb9ca">pnpm-catalog</text>
 </g>
 </svg>

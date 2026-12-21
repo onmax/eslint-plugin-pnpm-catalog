@@ -63,5 +63,5 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: node --test test/check.mjs
+      - run: node --test packages/eslint-plugin-pnpm-catalog/test/check.mjs
       - run: pnpm test --run
