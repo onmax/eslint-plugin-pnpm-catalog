@@ -3,6 +3,9 @@
   "type": "module",
   "private": true,
   "packageManager": "pnpm@10.11.0",
+  "exports": {
+    "./analysis": "./packages/pnpm-catalog/analysis.mjs"
+  },
   "scripts": {
     "build": "pnpm --filter pnpm-catalog build",
     "dev": "pnpm --filter pnpm-catalog dev",
