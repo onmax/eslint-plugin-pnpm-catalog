@@ -19,6 +19,7 @@ catalogs:
   node:
     find-up-simple: ^1.0.1
     pathe: ^2.0.3
+    tinyglobby: ^0.2.14
   prod:
     pnpm-workspace-yaml: ^0.3.1
   test:

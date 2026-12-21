@@ -27,7 +27,11 @@
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
+  "bin": {
+    "pnpm-catalog-check": "./bin/check.mjs"
+  },
   "files": [
+    "bin",
     "dist"
   ],
   "scripts": {
@@ -51,7 +55,8 @@
     "find-up-simple": "catalog:node",
     "jsonc-eslint-parser": "catalog:lint",
     "pathe": "catalog:node",
-    "pnpm-workspace-yaml": "catalog:prod"
+    "pnpm-workspace-yaml": "catalog:prod",
+    "tinyglobby": "catalog:node"
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:lint",
