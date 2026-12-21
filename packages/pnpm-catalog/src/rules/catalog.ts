@@ -119,7 +119,7 @@ export function createCatalogRule(name: string): RuleModule<Options> {
         let targetCatalog = (workspace.getPackageCatalogs(packageName)[0] || categorizedCatalogName)
         const resolvedConflicts = workspace.hasSpecifierConflicts(targetCatalog, packageName, specifier)
 
-        let shouldFix = autofix
+        let shouldFix = autofix && specifier !== 'catalog:'
         if (conflicts === 'error' && resolvedConflicts.conflicts)
           shouldFix = false
 
@@ -132,9 +132,9 @@ export function createCatalogRule(name: string): RuleModule<Options> {
           data: { specifier, packageName, targetCatalog },
           fix: shouldFix
             ? (fixer) => {
-                workspace.queueChange(() => {
-                  workspace.setPackageNoConflicts(targetCatalog, packageName, specifier)
-                })
+                // ESLint revalidates the manifest before the debounced YAML write.
+                workspace.setPackageNoConflicts(targetCatalog, packageName, specifier)
+                workspace.queueWrite()
 
                 return fixer.replaceText(property.value as any, JSON.stringify(`catalog:${targetCatalog}`))
               }

@@ -19,6 +19,13 @@ const valids: ValidTestCase[] = [
 
 const invalids: InvalidTestCase[] = [
   {
+    description: 'Never use a catalog reference as a version',
+    filename: 'package.json',
+    code: '{"dependencies":{"vue":"catalog:"}}',
+    errors: [{ messageId: 'expectNamedCatalog' }],
+    output: null,
+  },
+  {
     filename: 'package.json',
     code: JSON.stringify({
       dependencies: {

@@ -76,14 +76,15 @@ export default [
 
 ## Rules
 
-The recommended configuration enables the following rules in this order:
+### Rules enabled by default
 
 1. `pnpm-catalog/json-enforce-named-catalogs`
-2. `pnpm/json-enforce-catalog`
-3. `pnpm/json-valid-catalog`
-4. `pnpm/json-prefer-workspace-settings`
-5. `pnpm/yaml-no-unused-catalog-item`
-6. `pnpm/yaml-no-duplicate-catalog-item`
+2. `pnpm-catalog/json-valid-catalog-reference`
+3. `pnpm/json-prefer-workspace-settings` (reports only)
+4. `pnpm/yaml-no-unused-catalog-item`
+5. `pnpm/yaml-no-duplicate-catalog-item`
+
+With `eslint --fix`, the named catalog rule moves versions into `pnpm-workspace.yaml`. The validator sees those changes immediately and reports missing entries without guessing a version. Move any `pnpm` settings manually so only one rule writes to the workspace file.
 
 > This plugin is built on top of the [eslint-plugin-pnpm](https://github.com/antfu/pnpm-workspace-utils/tree/main/packages/eslint-plugin-pnpm)
 

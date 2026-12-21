@@ -19,9 +19,7 @@ vi.mock('../utils/_read', () => {
         filepath: 'pnpm-workspace.yaml',
         ...workspace,
         hasQueue: () => false,
-        queueChange: (fn) => {
-          fn(workspace)
-        },
+        queueWrite: vi.fn(),
       }
     },
     _getWorkspace: () => workspace,
