@@ -1,0 +1,44 @@
+{
+  "name": "eslint-plugin-pnpm-catalog",
+  "type": "module",
+  "version": "0.0.3",
+  "description": "ESLint plugin and command line compatibility entry for pnpm-catalog",
+  "author": "onmax",
+  "license": "MIT",
+  "homepage": "https://github.com/onmax/eslint-plugin-pnpm-catalog#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onmax/eslint-plugin-pnpm-catalog.git",
+    "directory": "packages/eslint-plugin-pnpm-catalog"
+  },
+  "bugs": "https://github.com/onmax/eslint-plugin-pnpm-catalog/issues",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "pnpm",
+    "pnpm-catalog"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "main": "./index.mjs",
+  "module": "./index.mjs",
+  "types": "./index.d.mts",
+  "bin": {
+    "pnpm-catalog-check": "./check.mjs"
+  },
+  "files": [
+    "check.mjs",
+    "index.d.mts",
+    "index.mjs"
+  ],
+  "peerDependencies": {
+    "eslint-plugin-pnpm": "catalog:lint"
+  },
+  "dependencies": {
+    "pnpm-catalog": "workspace:*"
+  }
+}

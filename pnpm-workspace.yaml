@@ -1,5 +1,5 @@
 packages:
-  - .
+  - packages/*
 catalogs:
   build:
     unbuild: ^3.5.0

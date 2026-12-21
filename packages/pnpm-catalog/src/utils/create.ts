@@ -2,7 +2,7 @@ import type { RuleListener, RuleWithMeta, RuleWithMetaAndName } from '@typescrip
 import type { RuleContext } from '@typescript-eslint/utils/ts-eslint'
 import type { Rule } from 'eslint'
 
-const blobUrl = 'https://github.com/onmax/eslint-plugin-pnpm-catalog/tree/main/src/rules/'
+const blobUrl = 'https://github.com/onmax/eslint-plugin-pnpm-catalog/blob/main/packages/pnpm-catalog/src/rules/'
 
 export type RuleModule<
   T extends readonly unknown[],
@@ -72,7 +72,7 @@ function createRule<
 }
 
 export const createEslintRule = RuleCreator(
-  ruleName => `${blobUrl}${ruleName.startsWith('json-') ? `json/${ruleName}` : `yaml/${ruleName}`}.test.ts`,
+  ruleName => `${blobUrl}${ruleName}.ts`,
 ) as any as <TOptions extends readonly unknown[], TMessageIds extends string>({ name, meta, ...rule }: Readonly<RuleWithMetaAndName<TOptions, TMessageIds>>) => RuleModule<TOptions>
 
 const warned = new Set<string>()
