@@ -74,12 +74,3 @@ function createRule<
 export const createEslintRule = RuleCreator(
   ruleName => `${blobUrl}${ruleName}.ts`,
 ) as any as <TOptions extends readonly unknown[], TMessageIds extends string>({ name, meta, ...rule }: Readonly<RuleWithMetaAndName<TOptions, TMessageIds>>) => RuleModule<TOptions>
-
-const warned = new Set<string>()
-
-export function warnOnce(message: string): void {
-  if (warned.has(message))
-    return
-  warned.add(message)
-  console.warn(message)
-}
