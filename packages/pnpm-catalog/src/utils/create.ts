@@ -2,7 +2,7 @@ import type { RuleListener, RuleWithMeta, RuleWithMetaAndName } from '@typescrip
 import type { RuleContext } from '@typescript-eslint/utils/ts-eslint'
 import type { Rule } from 'eslint'
 
-const blobUrl = 'https://github.com/onmax/eslint-plugin-pnpm-catalog/blob/main/packages/pnpm-catalog/src/rules/'
+const blobUrl = 'https://github.com/onmax/pnpm-catalog/blob/main/packages/pnpm-catalog/src/rules/'
 
 export type RuleModule<
   T extends readonly unknown[],

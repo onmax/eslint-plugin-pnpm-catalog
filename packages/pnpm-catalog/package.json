@@ -5,13 +5,13 @@
   "description": "Check named pnpm catalogs from the command line and fix dependencies with ESLint",
   "author": "onmax",
   "license": "MIT",
-  "homepage": "https://github.com/onmax/eslint-plugin-pnpm-catalog#readme",
+  "homepage": "https://github.com/onmax/pnpm-catalog#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/onmax/eslint-plugin-pnpm-catalog.git",
+    "url": "git+https://github.com/onmax/pnpm-catalog.git",
     "directory": "packages/pnpm-catalog"
   },
-  "bugs": "https://github.com/onmax/eslint-plugin-pnpm-catalog/issues",
+  "bugs": "https://github.com/onmax/pnpm-catalog/issues",
   "keywords": [
     "eslint",
     "eslintplugin",
