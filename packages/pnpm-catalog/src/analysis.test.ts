@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest'
 import { catalogName, catalogOverrides, catalogSpecifier, duplicateCatalogEntries, matchingCatalogs, readCatalogs, usedCatalogEntries } from '../analysis.mjs'
 
+it('trims whitespace around catalog names and defaults to the unnamed catalog', () => {
+  expect(catalogName('catalog: tools ')).toBe('tools')
+  expect(catalogName('catalog:   ')).toBe('default')
+})
+
 it('resolves flat and nested default entries without treating settings as packages', () => {
   const catalogs = readCatalogs({
     catalog: { entries: { vue: '^3', bad: 'catalog:ui' }, unused: 'prune' },

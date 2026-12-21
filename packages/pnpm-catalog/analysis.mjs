@@ -17,7 +17,7 @@ export function readCatalogs(config) {
 
 export function catalogName(specifier) {
   if (typeof specifier === 'string' && specifier.startsWith('catalog:'))
-    return specifier.slice('catalog:'.length) || 'default'
+    return specifier.slice('catalog:'.length).trim() || 'default'
 }
 
 export function catalogSpecifier(catalogs, catalog, name) {
