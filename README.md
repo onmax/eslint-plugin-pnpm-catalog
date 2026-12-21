@@ -14,17 +14,13 @@ Check that dependencies use named catalogs in a pnpm workspace. Run `pnpm-catalo
 
 ## Installation
 
-Install one package at the workspace root. Existing projects can keep the original package, imports and scripts.
-
-```sh
-pnpm add -Dw eslint-plugin-pnpm-catalog
-```
-
-For new projects, use the shorter name once [npm](https://www.npmjs.com/package/pnpm-catalog) shows a release above `0.0.0`. Version `0.0.0` only reserves the name.
+Install the package at the workspace root.
 
 ```sh
 pnpm add -Dw pnpm-catalog
 ```
+
+If you already use `eslint-plugin-pnpm-catalog`, keep your existing imports and scripts. Both packages provide the same ESLint plugin and the `pnpm-catalog-check` command.
 
 ## Vite+ and Oxlint
 
@@ -48,10 +44,10 @@ To run both checks with `vp run lint:all`, add this script to the root `package.
 
 ## ESLint
 
-The examples use the original package name. If you installed `pnpm-catalog`, import from `pnpm-catalog` instead. The recommended flat config checks package manifests and the workspace YAML.
+The recommended flat config checks package manifests and the workspace YAML.
 
 ```js
-import { configs } from 'eslint-plugin-pnpm-catalog'
+import { configs } from 'pnpm-catalog'
 
 export default configs.recommended
 ```
@@ -59,8 +55,8 @@ export default configs.recommended
 To enable only the named catalog rule, install `jsonc-eslint-parser` as a dev dependency and configure it for package manifests.
 
 ```js
-import plugin from 'eslint-plugin-pnpm-catalog'
 import * as parser from 'jsonc-eslint-parser'
+import plugin from 'pnpm-catalog'
 
 export default [
   {
@@ -228,11 +224,11 @@ Also special thanks to [Anthony Fu](https://github.com/antfu) for:
 
 <!-- Badges -->
 
-[npm-version-src]: https://comark-ui.onmax.me/badge.svg?source=npm-version&package=eslint-plugin-pnpm-catalog&icon=npm
-[npm-version-href]: https://npmjs.com/package/eslint-plugin-pnpm-catalog
-[npm-downloads-src]: https://comark-ui.onmax.me/badge.svg?source=npm-downloads&package=eslint-plugin-pnpm-catalog&icon=npm
-[npm-downloads-href]: https://npmjs.com/package/eslint-plugin-pnpm-catalog
+[npm-version-src]: https://comark-ui.onmax.me/badge.svg?source=npm-version&package=pnpm-catalog&icon=npm
+[npm-version-href]: https://npmjs.com/package/pnpm-catalog
+[npm-downloads-src]: https://comark-ui.onmax.me/badge.svg?source=npm-downloads&package=pnpm-catalog&icon=npm
+[npm-downloads-href]: https://npmjs.com/package/pnpm-catalog
 [license-src]: https://comark-ui.onmax.me/badge.svg?label=license&value=MIT
-[license-href]: https://github.com/onmax/eslint-plugin-pnpm-catalog/blob/main/LICENSE.md
+[license-href]: https://github.com/onmax/pnpm-catalog/blob/main/LICENSE.md
 [jsdocs-src]: https://comark-ui.onmax.me/badge.svg?label=jsdocs&value=reference
-[jsdocs-href]: https://www.jsdocs.io/package/eslint-plugin-pnpm-catalog
+[jsdocs-href]: https://www.jsdocs.io/package/pnpm-catalog
