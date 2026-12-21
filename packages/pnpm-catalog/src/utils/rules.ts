@@ -255,19 +255,11 @@ export function getDepCatalogName({ name, source }: RawDep, customRules: Catalog
   }
 
   // Then process default rules
-  for (const rule of DEFAULT_CATALOG_RULES ?? []) {
+  for (const rule of DEFAULT_CATALOG_RULES) {
     const { name: catalogName, match } = rule
 
-    if (Array.isArray(match)) {
-      if (match.some(m => (typeof m === 'string' ? name === m : m.test(name))))
-        return catalogName
-
-      else if (typeof match === 'string' && name === match)
-        return catalogName
-
-      else if (match instanceof RegExp && match.test(name))
-        return catalogName
-    }
+    if (Array.isArray(match) && match.some(m => (typeof m === 'string' ? name === m : m.test(name))))
+      return catalogName
   }
 
   return DEP_TYPE_GROUP_NAME_MAP[source] || 'default'

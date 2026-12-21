@@ -5,7 +5,6 @@ import { run as _run } from 'eslint-vitest-rule-tester'
 import jsoncParser from 'jsonc-eslint-parser'
 import { parsePnpmWorkspaceYaml } from 'pnpm-workspace-yaml'
 import { vi } from 'vitest'
-import yamlParser from 'yaml-eslint-parser'
 // @ts-expect-error mocked function
 import { _getWorkspace, _reset } from './_read'
 
@@ -40,13 +39,6 @@ export function getMockedWorkspace(): PnpmWorkspaceYamlExtended {
 export function runJson(options: TestCasesOptions & RuleTesterInitOptions): void {
   _run({
     parser: jsoncParser as any,
-    ...options,
-  })
-}
-
-export function runYaml(options: TestCasesOptions & RuleTesterInitOptions): void {
-  _run({
-    parser: yamlParser as any,
     ...options,
   })
 }

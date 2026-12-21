@@ -47,7 +47,6 @@
     "eslint-plugin-pnpm": "catalog:lint"
   },
   "dependencies": {
-    "@typescript-eslint/utils": "catalog:types",
     "eslint": "catalog:lint",
     "find-up-simple": "catalog:node",
     "jsonc-eslint-parser": "catalog:lint",
@@ -56,6 +55,7 @@
     "tinyglobby": "catalog:node"
   },
   "devDependencies": {
+    "@typescript-eslint/utils": "catalog:types",
     "unbuild": "catalog:build",
     "yaml-eslint-parser": "catalog:lint"
   }

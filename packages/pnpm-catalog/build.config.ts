@@ -9,7 +9,4 @@ export default defineBuildConfig({
   rollup: {
     inlineDependencies: ['yaml-eslint-parser', 'yaml', 'eslint-visitor-keys'],
   },
-  externals: [
-    '@typescript-eslint/utils',
-  ],
 })

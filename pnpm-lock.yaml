@@ -110,9 +110,6 @@ importers:
 
   packages/pnpm-catalog:
     dependencies:
-      '@typescript-eslint/utils':
-        specifier: catalog:types
-        version: 8.33.0(eslint@9.28.0(jiti@2.4.2))(typescript@5.8.3)
       eslint:
         specifier: catalog:lint
         version: 9.28.0(jiti@2.4.2)
@@ -135,6 +132,9 @@ importers:
         specifier: catalog:node
         version: 0.2.14
     devDependencies:
+      '@typescript-eslint/utils':
+        specifier: catalog:types
+        version: 8.33.0(eslint@9.28.0(jiti@2.4.2))(typescript@5.8.3)
       unbuild:
         specifier: catalog:build
         version: 3.5.0(typescript@5.8.3)
@@ -1404,6 +1404,7 @@ packages:
   eslint@9.28.0:
     resolution: {integrity: sha512-ocgh41VhRlf9+fVpe7QKzwLj9c92fDiqOj8Y3Sd4/ZmVA4Btx4PlUYPq4pp9JDyupkf1upbEXecxL2mwNV7jPQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     peerDependencies:
       jiti: '*'

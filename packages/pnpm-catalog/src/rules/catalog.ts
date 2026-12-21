@@ -12,8 +12,6 @@ export type Options = [
   {
     allowedProtocols?: string[]
     autofix?: boolean
-    useCategorization?: boolean
-    reuseExistingCatalog?: boolean
     conflicts?: ConflictStrategy
     fields?: string[]
     customRules?: CatalogRule[]
