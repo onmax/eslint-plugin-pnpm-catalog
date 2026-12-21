@@ -30,7 +30,7 @@ If you already use `eslint-plugin-pnpm-catalog`, keep your existing imports and 
 vp exec pnpm-catalog-check
 ```
 
-The command reads the package patterns in `pnpm-workspace.yaml` and checks the root and workspace manifests. It reports plain versions and unnamed catalogs in `dependencies` and `devDependencies`, and flags references to missing catalog entries. It leaves files unchanged. Use ESLint for automatic fixes.
+The command reads the package patterns in `pnpm-workspace.yaml` and checks the root and workspace manifests. It reports plain versions and unnamed catalogs in `dependencies` and `devDependencies`, and flags missing catalog entries in dependency fields, root `pnpm.overrides` and workspace YAML `overrides`. An override like `parent>@org/cli@^2` looks up `@org/cli` in the requested catalog. It leaves files unchanged. Use ESLint for automatic fixes.
 
 To run both checks with `vp run lint:all`, add this script to the root `package.json`.
 
@@ -77,8 +77,13 @@ export default [
 1. `pnpm-catalog/json-enforce-named-catalogs`
 2. `pnpm-catalog/json-valid-catalog-reference`
 3. `pnpm/json-prefer-workspace-settings` (reports only)
-4. `pnpm/yaml-no-unused-catalog-item`
-5. `pnpm/yaml-no-duplicate-catalog-item`
+4. `pnpm-catalog/yaml-valid-catalog-reference`
+5. `pnpm-catalog/yaml-no-unused-catalog-item`
+6. `pnpm/yaml-no-duplicate-catalog-item`
+
+The unused entry check counts catalog references in overrides and in literal `pnx`, `pnpx` and `pnpm dlx` commands in workspace scripts. For example, `pnx shx@catalog: rm -rf dist` uses `shx` from the default catalog. Scripts are never executed. If a member manifest cannot be read, the check skips unused entry reports until it can inspect the whole workspace.
+
+For programmatic checks, see [the standalone analysis API](./packages/pnpm-catalog/README.md#analyze-a-workspace).
 
 With `eslint --fix`, the named catalog rule moves versions into `pnpm-workspace.yaml`. The validator sees those changes immediately and reports missing entries without guessing a version. Move any `pnpm` settings manually so only one rule writes to the workspace file.
 

@@ -23,7 +23,8 @@
   "exports": {
     ".": "./dist/index.mjs",
     "./check": "./bin/check.mjs",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./analysis": "./analysis.mjs"
   },
   "main": "./dist/index.mjs",
   "module": "./dist/index.mjs",
@@ -32,6 +33,8 @@
     "pnpm-catalog-check": "./bin/check.mjs"
   },
   "files": [
+    "analysis.d.mts",
+    "analysis.mjs",
     "bin",
     "dist"
   ],

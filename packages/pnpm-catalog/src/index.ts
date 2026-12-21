@@ -37,10 +37,16 @@ const jsonConfig: Linter.Config = {
 }
 
 const yamlConfig: Linter.Config = {
-  ...(pnpmPlugin.configs!.yaml as Linter.Config[])[0],
   name: 'eslint-plugin-pnpm-catalog/pnpm-workspace',
   languageOptions: {
     parser: yamlParser,
+  },
+  files: ['pnpm-workspace.yaml'],
+  plugins: jsonConfig.plugins,
+  rules: {
+    'pnpm-catalog/yaml-valid-catalog-reference': 'error',
+    'pnpm-catalog/yaml-no-unused-catalog-item': 'error',
+    'pnpm/yaml-no-duplicate-catalog-item': 'error',
   },
 }
 
