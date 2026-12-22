@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { catalogName, catalogOverrides, catalogSpecifier, duplicateCatalogEntries, matchingCatalogs, readCatalogs, usedCatalogEntries } from '../analysis.mjs'
+import { catalogName, catalogOverrides, catalogSpecifier, duplicateCatalogEntries, matchingCatalogs, overridePackageName, readCatalogs, usedCatalogEntries } from '../analysis.mjs'
 
 it('trims whitespace around catalog names and defaults to the unnamed catalog', () => {
   expect(catalogName('catalog: tools ')).toBe('tools')
@@ -66,4 +66,26 @@ it('duplicate detection preserves source data and distinguishes versions', () =>
   const repeated = { ...dep, catalog: 'web', line: 5 }
   expect([...duplicateCatalogEntries([{ ...dep, catalog: 'ui' }, repeated, { ...dep, version: '^4', catalog: 'next' }])])
     .toEqual([{ previous: 'ui', entry: repeated }])
+})
+
+it('parses override selectors with version comparisons containing > without splitting', () => {
+  expect(overridePackageName('foo@>=2')).toBe('foo')
+  expect(overridePackageName('foo@1 || >2')).toBe('foo')
+  expect(overridePackageName('@scope/pkg@>=1')).toBe('@scope/pkg')
+  expect(overridePackageName('parent@1 || >2>@scope/child@>=3')).toBe('@scope/child')
+})
+
+it('handles env prefixes, --allow-build arguments, and shell comments in script scanning', () => {
+  const used = usedCatalogEntries([
+    {
+      scripts: {
+        env: 'NODE_ENV=production FOO=bar pnx runner@catalog:tools --flag',
+        allowBuild: 'pnpm dlx --allow-build ignored@catalog:tools real@catalog:tools run',
+        comment: 'pnx active@catalog:tools # pnx commented@catalog:tools',
+      },
+    },
+  ])
+  expect(used).toEqual(new Map([
+    ['tools', new Set(['runner', 'real', 'active'])],
+  ]))
 })
