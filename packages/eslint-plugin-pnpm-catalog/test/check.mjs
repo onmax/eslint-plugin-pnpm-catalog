@@ -57,6 +57,24 @@ test('checks only workspace manifests and never applies fixes', (t) => {
   assert.equal(run().status, 2)
 })
 
+test('a workspace file without packages covers only the root manifest, as in pnpm', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const run = () => spawnSync(process.execPath, [cli], { cwd, encoding: 'utf8' })
+  mkdirSync(join(cwd, 'packages/app/test/fixture'), { recursive: true })
+  writeFileSync(join(cwd, 'pnpm-workspace.yaml'), 'catalogs:\n  prod:\n    vue: ^3.5.0\n')
+  writeFileSync(join(cwd, 'package.json'), '{"dependencies":{"vue":"catalog:prod"}}')
+  writeFileSync(join(cwd, 'packages/app/test/fixture/package.json'), '{"dependencies":{"nested":"^1.0.0"}}')
+
+  const rootOnly = run()
+  assert.equal(rootOnly.status, 0, rootOnly.stderr || rootOnly.stdout)
+
+  writeFileSync(join(cwd, 'pnpm-workspace.yaml'), 'packages: [\'packages/**\']\ncatalogs:\n  prod:\n    vue: ^3.5.0\n')
+  const listed = run()
+  assert.equal(listed.status, 1, listed.stderr)
+  assert.match(listed.stdout, /nested/)
+})
+
 test('recommended fixes preserve versions in named catalogs on the first run', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
