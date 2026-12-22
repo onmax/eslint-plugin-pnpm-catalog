@@ -199,3 +199,37 @@ catalogs: {tools: {ignored: ^1, pinned: ^2, resolved: ^3}}
   const [withoutRoot] = await eslint.lintFiles(['pnpm-workspace.yaml'])
   assert.deepEqual(withoutRoot.messages, yaml.messages)
 })
+
+test('CLI --help prints usage without requiring a workspace file', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const result = spawnSync(process.execPath, [cli, '--help'], { cwd, encoding: 'utf8' })
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /Usage: pnpm-catalog-check/)
+})
+
+test('CLI catches broken references in non-enforced fields and malformed package.json files', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'pnpm-catalog-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const run = () => spawnSync(process.execPath, [cli], { cwd, encoding: 'utf8' })
+  mkdirSync(join(cwd, 'packages/app'), { recursive: true })
+  writeFileSync(join(cwd, 'pnpm-workspace.yaml'), 'packages: ["packages/*"]\ncatalogs:\n  prod:\n    vue: ^3.5.0\n')
+  writeFileSync(join(cwd, 'package.json'), '{}')
+
+  for (const [label, manifest, expected] of [
+    ['peerDependencies', { peerDependencies: { vue: 'catalog:missing' } }, /catalog:missing/],
+    ['optionalDependencies', { optionalDependencies: { vue: 'catalog:missing' } }, /catalog:missing/],
+    ['resolutions', { resolutions: { vue: 'catalog:missing' } }, /catalog:missing/],
+    ['overrides', { overrides: { 'parent>@org/dep@>=2': 'catalog:missing' } }, /@org\/dep/],
+  ]) {
+    writeFileSync(join(cwd, 'packages/app/package.json'), JSON.stringify(manifest))
+    const result = run()
+    assert.equal(result.status, 1, `${label}: ${result.stdout}\n${result.stderr}`)
+    assert.match(result.stdout, expected, label)
+  }
+
+  writeFileSync(join(cwd, 'packages/app/package.json'), '{invalid')
+  const malformed = run()
+  assert.equal(malformed.status, 1, malformed.stderr)
+  assert.ok(malformed.stdout.includes(join('packages', 'app', 'package.json')), malformed.stdout)
+})

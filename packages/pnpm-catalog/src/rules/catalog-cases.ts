@@ -15,6 +15,31 @@ const valids: ValidTestCase[] = [
       },
     }, null, 2),
   },
+  {
+    description: 'Allows workspace, link, and file protocols by default',
+    filename: 'package.json',
+    code: JSON.stringify({
+      dependencies: {
+        '@org/local': 'workspace:*',
+        'linked-pkg': 'link:../linked',
+        'file-pkg': 'file:../tarball.tgz',
+      },
+    }, null, 2),
+  },
+  {
+    description: 'Honors custom allowedProtocols option',
+    filename: 'package.json',
+    code: JSON.stringify({
+      dependencies: {
+        'jsr-pkg': 'jsr:^1.0.0',
+      },
+    }, null, 2),
+    options: [
+      {
+        allowedProtocols: ['jsr'],
+      },
+    ],
+  },
 ]
 
 const invalids: InvalidTestCase[] = [
@@ -299,6 +324,42 @@ const invalids: InvalidTestCase[] = [
           "
         `)
     },
+  },
+  {
+    description: 'Reports without autofix when autofix is disabled',
+    filename: 'package.json',
+    code: '{"dependencies":{"vue":"^3.5.0"}}',
+    options: [{ autofix: false }],
+    before() {
+      getMockedWorkspace().setContent('catalogs:\n  frontend:\n    vue: ^3.5.0\n')
+    },
+    errors: [{ messageId: 'expectNamedCatalog' }],
+    output: null,
+  },
+  {
+    description: 'Reports without autofix when conflicts is set to error',
+    filename: 'package.json',
+    code: '{"dependencies":{"vue":"^3.6.0"}}',
+    options: [{ conflicts: 'error' }],
+    before() {
+      getMockedWorkspace().setContent('catalogs:\n  frontend:\n    vue: ^3.5.0\n')
+    },
+    errors: [{ messageId: 'expectNamedCatalog' }],
+    output: null,
+    after() {
+      expect(getMockedWorkspace().toString()).toBe('catalogs:\n  frontend:\n    vue: ^3.5.0\n')
+    },
+  },
+  {
+    description: 'Checks only configured fields when fields option is set',
+    filename: 'package.json',
+    code: '{"dependencies":{"unlisted":"^1.0.0"},"peerDependencies":{"vue":"^3.5.0"}}',
+    options: [{ fields: ['peerDependencies'], autofix: false }],
+    before() {
+      getMockedWorkspace().setContent('catalogs:\n  frontend:\n    vue: ^3.5.0\n')
+    },
+    errors: [{ messageId: 'expectNamedCatalog', data: { packageName: 'vue', specifier: '^3.5.0', targetCatalog: 'frontend' } }],
+    output: null,
   },
 ]
 
