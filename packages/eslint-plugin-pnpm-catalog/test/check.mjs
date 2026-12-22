@@ -231,5 +231,5 @@ test('CLI catches broken references in non-enforced fields and malformed package
   writeFileSync(join(cwd, 'packages/app/package.json'), '{invalid')
   const malformed = run()
   assert.equal(malformed.status, 1, malformed.stderr)
-  assert.match(malformed.stdout, /packages\/app\/package\.json/)
+  assert.ok(malformed.stdout.includes(join('packages', 'app', 'package.json')), malformed.stdout)
 })
