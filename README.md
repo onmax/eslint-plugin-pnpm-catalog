@@ -132,7 +132,7 @@ Array of custom categorization rules:
 ```ts
 interface CatalogRule {
   name: string // Catalog name
-  match: string | string[] // Package name patterns (supports regex)
+  match: string | string[] // One string: an exact package name or a regular expression. An array: exact package names
   depFields?: string[] // Dependency fields this rule applies to
   priority?: number // Rule priority (higher = more important)
 }
@@ -159,11 +159,11 @@ interface CatalogRule {
 // package.json (after)
 {
   "dependencies": {
-    "react": "catalog:frontend",
+    "react": "catalog:prod",
     "vue": "catalog:frontend"
   },
   "devDependencies": {
-    "@types/node": "catalog:dev"
+    "@types/node": "catalog:types"
   }
 }
 ```
@@ -171,12 +171,15 @@ interface CatalogRule {
 ```yaml
 # pnpm-workspace.yaml (updated)
 catalogs:
-  frontend:
+  prod:
     react: ^18.0.0
+  frontend:
     vue: ^3.5.0
-  dev:
+  types:
     '@types/node': ^20.0.0
 ```
+
+A package that no built-in group matches goes to the catalog named after its field: `prod` for `dependencies` and `dev` for `devDependencies`. A package that is already in a catalog stays in that catalog.
 
 **With custom rules:**
 
@@ -187,7 +190,7 @@ catalogs:
       "customRules": [
         {
           "name": "ui-components",
-          "match": ["@mui/*", "@chakra-ui/*", "antd"],
+          "match": "^(@mui/|@chakra-ui/|antd$)",
           "priority": 100
         },
         {
