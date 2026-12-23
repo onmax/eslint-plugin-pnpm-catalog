@@ -361,6 +361,75 @@ const invalids: InvalidTestCase[] = [
     errors: [{ messageId: 'expectNamedCatalog', data: { packageName: 'vue', specifier: '^3.5.0', targetCatalog: 'frontend' } }],
     output: null,
   },
+  {
+    description: 'Custom rules respect depFields',
+    filename: 'package.json',
+    code: JSON.stringify({
+      dependencies: {
+        'vitest': '^3.0.0',
+        '@testing-library/react': '^16.0.0',
+        'shared-lib': '^1.0.0',
+      },
+      devDependencies: {
+        'jest': '^29.0.0',
+        '@testing-library/dom': '^10.0.0',
+        'dev-lib': '^1.0.0',
+      },
+    }, null, 2),
+    options: [
+      {
+        customRules: [
+          {
+            name: 'disabled',
+            match: ['vitest'],
+            depFields: [],
+            priority: 100,
+          },
+          {
+            name: 'testing',
+            match: '^(vitest|jest|@testing-library/)',
+            depFields: ['devDependencies'],
+            priority: 90,
+          },
+          {
+            name: 'dev-only',
+            match: ['shared-lib', 'dev-lib'],
+            depFields: ['devDependencies'],
+            priority: 80,
+          },
+          {
+            name: 'prod-only',
+            match: ['shared-lib'],
+            depFields: ['dependencies'],
+            priority: 70,
+          },
+        ],
+      },
+    ],
+    before() {
+      getMockedWorkspace().setContent('catalogs: {}\n')
+    },
+    errors: [
+      { messageId: 'expectNamedCatalog', data: { packageName: 'vitest', specifier: '^3.0.0', targetCatalog: 'test' } },
+      { messageId: 'expectNamedCatalog', data: { packageName: '@testing-library/react', specifier: '^16.0.0', targetCatalog: 'prod' } },
+      { messageId: 'expectNamedCatalog', data: { packageName: 'shared-lib', specifier: '^1.0.0', targetCatalog: 'prod-only' } },
+      { messageId: 'expectNamedCatalog', data: { packageName: 'jest', specifier: '^29.0.0', targetCatalog: 'testing' } },
+      { messageId: 'expectNamedCatalog', data: { packageName: '@testing-library/dom', specifier: '^10.0.0', targetCatalog: 'testing' } },
+      { messageId: 'expectNamedCatalog', data: { packageName: 'dev-lib', specifier: '^1.0.0', targetCatalog: 'dev-only' } },
+    ],
+    output: JSON.stringify({
+      dependencies: {
+        'vitest': 'catalog:test',
+        '@testing-library/react': 'catalog:prod',
+        'shared-lib': 'catalog:prod-only',
+      },
+      devDependencies: {
+        'jest': 'catalog:testing',
+        '@testing-library/dom': 'catalog:testing',
+        'dev-lib': 'catalog:dev-only',
+      },
+    }, null, 2),
+  },
 ]
 
 export function testCatalogRule(name: string, rule: ReturnType<typeof createCatalogRule>): void {

@@ -240,7 +240,9 @@ export function getDepCatalogName({ name, source }: RawDep, customRules: Catalog
   const sortedCustomRules = [...customRules].sort((a, b) => (b.priority || 0) - (a.priority || 0))
 
   for (const rule of sortedCustomRules) {
-    const { name: catalogName, match } = rule
+    const { name: catalogName, match, depFields } = rule
+    if (depFields && !depFields.includes(source))
+      continue
 
     if (Array.isArray(match)) {
       if (match.some(m => (typeof m === 'string' ? name === m : new RegExp(m).test(name))))
@@ -256,7 +258,9 @@ export function getDepCatalogName({ name, source }: RawDep, customRules: Catalog
 
   // Then process default rules
   for (const rule of DEFAULT_CATALOG_RULES) {
-    const { name: catalogName, match } = rule
+    const { name: catalogName, match, depFields } = rule
+    if (depFields && !depFields.includes(source))
+      continue
 
     if (Array.isArray(match) && match.some(m => (typeof m === 'string' ? name === m : m.test(name))))
       return catalogName
